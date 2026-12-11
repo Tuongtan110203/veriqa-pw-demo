@@ -93,3 +93,33 @@ test('Verify email whitespace trimming for leading and trailing spaces @SD-3', {
     await expect(page.locator('#logged-in-email')).toHaveText('clean-email@example.com');
   });
 });
+
+test('Verify accessing protected routes after logout redirects to /login @SD-34', { tag: '@SD-34' }, async ({ page }) => {
+  await test.step('Log in and navigate to /dashboard', async () => {
+    await mountMockLogin(page);
+    await page.fill('#email', 'verified-user@example.com');
+    await page.fill('#password', 'ValidPassword123!');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/dashboard$/);
+  });
+
+  await test.step('Navigate directly to protected /dashboard after logout', async () => {
+    await page.goto('https://demo.veriqa.local/dashboard');
+    await expect(page).toHaveURL(/\/login$/, { timeout: 2000 });
+  });
+});
+
+test('Verify browser Back button after logout does not restore authenticated page @SD-35', { tag: '@SD-35' }, async ({ page }) => {
+  await test.step('Log in and open /dashboard', async () => {
+    await mountMockLogin(page);
+    await page.fill('#email', 'verified-user@example.com');
+    await page.fill('#password', 'ValidPassword123!');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/dashboard$/);
+  });
+
+  await test.step('Press Back and verify session is not restored', async () => {
+    await page.goBack();
+    await expect(page.locator('#session-expired-banner')).toBeVisible({ timeout: 2000 });
+  });
+});
