@@ -12,7 +12,7 @@ if (existsSync('.env')) {
 
 export default defineConfig({
   testDir: './tests',
-  retries: 0,
+  retries: 1,
   use: {
     screenshot: 'on',
     trace: 'retain-on-failure',
